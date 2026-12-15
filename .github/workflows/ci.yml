@@ -192,8 +192,8 @@ jobs:
             ];
             const actual = tools.map((tool) => tool.name).sort();
             const missing = expected.filter((name) => !actual.includes(name));
-            if (actual.length !== 13) {
-              throw new Error(`Expected 13 MCP tools, received ${actual.length}`);
+            if (actual.length !== 14) {
+              throw new Error(`Expected 14 MCP tools, received ${actual.length}`);
             }
             if (missing.length > 0) {
               throw new Error(`Missing MCP tools: ${missing.join(", ")}`);
@@ -210,8 +210,8 @@ jobs:
               throw new Error("Capability resource did not return JSON text");
             }
             const manifest = JSON.parse(resourceText);
-            if (manifest.toolCount !== 13 || manifest.capabilities?.length !== 13) {
-              throw new Error("Capability manifest does not expose exactly 13 tools");
+            if (manifest.toolCount !== 14 || manifest.capabilities?.length !== 14) {
+              throw new Error("Capability manifest does not expose exactly 14 tools");
             }
 
             console.log(`MCP smoke passed with ${actual.length} tools and the capability resource`);
@@ -233,8 +233,8 @@ jobs:
           import fs from "node:fs";
           const manifest = JSON.parse(fs.readFileSync("capabilities.json", "utf8"));
           const search = JSON.parse(fs.readFileSync("search.json", "utf8"));
-          if (manifest.toolCount !== 13 || manifest.capabilities.length !== 13) {
-            throw new Error("CLI capability manifest does not expose exactly 13 tools");
+          if (manifest.toolCount !== 14 || manifest.capabilities.length !== 14) {
+            throw new Error("CLI capability manifest does not expose exactly 14 tools");
           }
           if (!Array.isArray(search.matches) || search.matches.length === 0) {
             throw new Error("CLI search returned no matches");
@@ -268,8 +268,8 @@ jobs:
           node --input-type=module <<'EOF'
           import fs from "node:fs";
           const manifest = JSON.parse(fs.readFileSync("capabilities.json", "utf8"));
-          if (manifest.toolCount !== 13 || manifest.capabilities?.length !== 13) {
-            throw new Error("Container capability manifest does not expose exactly 13 tools");
+          if (manifest.toolCount !== 14 || manifest.capabilities?.length !== 14) {
+            throw new Error("Container capability manifest does not expose exactly 14 tools");
           }
           console.log("Container non-root and discovery smoke passed");
           EOF
