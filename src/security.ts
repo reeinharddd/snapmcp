@@ -480,6 +480,8 @@ export interface FileReadPolicy {
   maxSize: number;
   /** Glob of allowed paths (empty = no paths allowed — must configure SNAPMCP_ALLOWED_PATHS) */
   allowedPaths: string[];
+  /** Exact file approved for this single call via MCP elicitation (never persisted) */
+  elicitedPath?: string;
 }
 
 /**
@@ -492,6 +494,26 @@ export function validateFileRead(
 ): void {
   const resolved = path.resolve(filePath);
 
+  // One-call elicited approval (see capture_file): when the user approved
+  // this exact file through MCP elicitation for this single call, the
+  // allowlist checks below are skipped. Existence, regular-file, and size
+  // checks still apply, and the approval is never persisted or widened.
+  let elicitedMatch = false;
+  let real = resolved;
+  if (policy.elicitedPath) {
+    try {
+      real = fs.realpathSync(resolved);
+      elicitedMatch =
+        real === fs.realpathSync(path.resolve(policy.elicitedPath));
+    } catch {
+      elicitedMatch = false;
+    }
+    if (elicitedMatch) {
+      logger.audit({ event: "file_read_elicited", severity: "info", detail: `one-call elicited approval: ${filePath}`, source: "validateFileRead" });
+    }
+  }
+
+  if (!elicitedMatch) {
   // Check allowed paths
   if (policy.allowedPaths.length === 0) {
     logger.audit({ event: "file_read_blocked", severity: "warn", detail: `no allowed paths configured: ${filePath}`, source: "validateFileRead" });
@@ -503,7 +525,6 @@ export function validateFileRead(
   }
 
   // Resolve symlinks so a symlink inside an allowed dir cannot escape it
-  let real: string;
   try {
     real = fs.realpathSync(resolved);
   } catch {
@@ -524,6 +545,7 @@ export function validateFileRead(
       `File "${filePath}" is not in any allowed path (see SNAPMCP_ALLOWED_PATHS)`,
     );
   }
+  } // end if (!elicitedMatch)
 
   // Check file exists and is a regular file (on the real path)
   let stat: fs.Stats;

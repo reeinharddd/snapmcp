@@ -1,6 +1,6 @@
 # Getting Started
 
-snapmcp is a local MCP server that creates visual documentation artifacts. It exposes exactly 13 tools. The 12 capture/document tools return saved file paths rather than image bytes; `snapmcp-hint` returns text guidance.
+snapmcp is a local MCP server that creates visual documentation artifacts. It exposes exactly 14 tools. The 13 capture/document tools return saved file paths rather than image bytes; `snapmcp-hint` returns text guidance.
 
 ## Requirements
 
@@ -103,7 +103,7 @@ snapmcp test
 
 ## Discover the tools
 
-Agents can discover the 13 tools without loading the full documentation:
+Agents can discover the 14 tools without loading the full documentation:
 
 ```bash
 snapmcp capabilities --json
@@ -129,7 +129,7 @@ The mounted directory must be writable by the container's non-root user.
 
 ## Next steps
 
-- [Tool Reference](tools.md): all 13 tools and exact schemas
+- [Tool Reference](tools.md): all 14 tools and exact schemas
 - [Agent Guide](agents.md): selection, discovery, and token-efficient behavior
 - [Configuration](configuration.md): environment variables and browser behavior
 - [CLI Reference](cli.md): setup, diagnostics, discovery, and verification

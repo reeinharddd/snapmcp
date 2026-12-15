@@ -19,6 +19,10 @@ snapmcp is configured with `SNAPMCP_*` environment variables. There is no requir
 | `SNAPMCP_WINDOW_CHROME` | `false` | Show a macOS-style title bar |
 | `SNAPMCP_BORDER_RADIUS` | `0` | Corner radius from 0 to 32 pixels |
 | `SNAPMCP_BADGE` | `false` | Show the snapmcp footer badge |
+| `SNAPMCP_RETURN_IMAGES` | `false` | Also return captures as inline image content blocks (vision-token cost; per-call `returnImage` overrides) |
+| `SNAPMCP_HTTP_PORT` | `3000` | Port for `snapmcp --http` |
+| `SNAPMCP_HTTP_HOST` | `127.0.0.1` | Bind host for `snapmcp --http` |
+| `SNAPMCP_HTTP_TOKEN` | (unset) | Bearer token required by `--http` when set; treat as a secret |
 | `SNAPMCP_CHROME_EXECUTABLE` | unset | Explicit path to a system Chrome or Chromium binary |
 | `SNAPMCP_CHROME_CHANNEL` | unset | Playwright channel: `stable`, `beta`, `dev`, `canary`, `edge`, or `chromium` |
 | `SNAPMCP_CHROME_PROFILE` | unset | Experimental persistent Chromium user-data directory: detected profile key/name or absolute path |

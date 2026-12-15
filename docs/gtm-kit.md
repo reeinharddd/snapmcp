@@ -4,25 +4,30 @@ Use these descriptions for registry listings, directories, launch posts, and oth
 
 ## Positioning
 
-> snapmcp is the visual documentation MCP server for AI agents. It creates terminal screenshots, Shiki-highlighted code images, HTTP(S) page captures and PDFs, Markdown, HTML, PowerPoint and Word documents, visual diffs, GIFs, ordered step sequences, and captioned reports through exactly 13 tools. Capture results are saved file paths, not image bytes, and every tool also returns a structured payload; the hint tool returns text.
+> snapmcp is the visual documentation MCP server for AI agents. It creates terminal screenshots, Shiki-highlighted code images, HTTP(S) page captures and PDFs, Markdown, HTML, PowerPoint and Word documents, visual diffs, GIFs, ordered step sequences, and captioned reports through exactly 14 tools. Capture results are saved file paths, not image bytes, and every tool also returns a structured payload; the hint tool returns text.
+
+Positioning rationale and the competitor matrix live in
+[Competitive Positioning](./competitive-positioning.md). Token economics
+for the path-only default are in [Token Efficiency](./token-efficiency.md).
 
 ## Registry description
 
-> Visual documentation MCP server with 13 tools for terminal output, code highlighting, browser screenshots, Markdown, HTML, diffs, PDFs, GIFs, sequences, and editable PowerPoint or Word documents. Returns saved file paths with structured payloads, bounded inputs, deny-all file reads, output confinement, and default-on SSRF checks with DNS pinning.
+> Visual documentation MCP server with 14 tools for terminal output, code highlighting, browser screenshots, Markdown, HTML, diffs, PDFs, GIFs, sequences, and editable PowerPoint or Word documents. Returns saved file paths with structured payloads, bounded inputs, deny-all file reads, output confinement, and default-on SSRF checks with DNS pinning.
 
 ## Short description
 
-> Create terminal, code, browser, diff, PDF, GIF, and captioned document artifacts with one 13-tool MCP server.
+> Create terminal, code, browser, diff, PDF, GIF, and captioned document artifacts with one 14-tool MCP server.
 
 ## Product bullets
 
-- Exactly 13 tools, with no redundant capture feature.
+- Exactly 14 tools, with no redundant capture feature.
 - Shiki highlighting for 300+ bundled languages and 27 built-in themes.
 - Inclusive `startLine` and `endLine` ranges for code and file captures.
-- Ordered `capture_sequence` step images with an optional GIF.
+- Ordered `capture_sequence` step images with an optional GIF or MP4 (ffmpeg).
 - Print-quality document PDFs with generated captures embedded, plus editable PPTX and DOCX output with real text.
 - Every tool declares a JSON Schema output and returns a structured payload with the saved path, format, size, and image dimensions.
 - Discovery through `tools/list`, `snapmcp-hint`, `snapmcp://capabilities`, CLI JSON commands, `llms.txt`, and server instructions.
+- Three MCP prompts (`document_changes`, `visual_qa`, `tutorial_steps`), an installable agent skill, stdio plus optional Streamable HTTP (`--http`), and opt-in inline image returns for visual QA.
 - Saved-path results and bounded inputs for smaller agent context.
 - Node.js 20 primary; npm and npx work without Bun.
 
@@ -57,7 +62,7 @@ Do not claim:
 
 ## Short launch copy
 
-snapmcp gives coding agents a focused way to produce the visual artifacts documentation needs. It has exactly 13 tools for terminal output, highlighted code, browser pages, diffs, PDFs, GIFs, ordered steps, captioned documents, and discovery. Capture results are saved file paths, so the agent does not need to push image bytes through the model context.
+snapmcp gives coding agents a focused way to produce the visual artifacts documentation needs. It has exactly 14 tools for terminal output, highlighted code, browser pages, diffs, PDFs, GIFs, ordered steps, captioned documents, and discovery. Capture results are saved file paths, so the agent does not need to push image bytes through the model context.
 
 Install with npm, initialize Chromium explicitly, and let `snapmcp-hint` guide tool selection.
 
@@ -112,9 +117,11 @@ open on purpose and are not release blockers:
   repository keeps Issues disabled. Retry only if they re-enable it.
 - **Docker MCP Catalog** and **punkpeye/awesome-mcp-servers** — the pull
   requests are open and waiting on the upstream maintainers.
-- **LobeHub score** — the marketplace rubric asks for MCP prompts, which the
-  server does not expose today. Adding prompts is a feature decision, not a
-  listing task, so it was left out on purpose.
+- **LobeHub score** — resolved in the unreleased feature set: the server now
+  exposes `document_changes`, `visual_qa`, and `tutorial_steps` prompts and
+  `lhm.plugin.json` carries them (regenerate with
+  `npm run generate:lhm-manifest`). The score updates on the next crawl
+  after release.
 - **mcp.market review** — the listing is claimed; a publisher review is allowed
   by that site's model but was not written.
 - **npm install scripts** — npm 11.19 and later ask for approval before

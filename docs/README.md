@@ -1,6 +1,6 @@
 # snapmcp documentation
 
-snapmcp is a visual documentation MCP server with exactly 13 tools. It renders terminal output, source code, HTTP(S) pages, Markdown, HTML, and diffs into PNG/JPEG, PDF, GIF, Markdown, and HTML artifacts.
+snapmcp is a visual documentation MCP server with exactly 14 tools. It renders terminal output, source code, HTTP(S) pages, Markdown, HTML, and diffs into PNG/JPEG, PDF, GIF, Markdown, and HTML artifacts.
 
 [Getting Started](getting-started.md) · [Tools](tools.md) · [Agent Guide](agents.md) · [Configuration](configuration.md) · [CLI](cli.md) · [Guides](guides/index.md) · [GitHub](https://github.com/reeinharddd/snapmcp)
 
@@ -16,7 +16,7 @@ Use a browser-automation MCP server to interact with pages. Use snapmcp when the
 - Capture/document results are saved file paths, not image bytes; the hint tool returns text.
 - Synthetic captures run with JavaScript disabled, external network resources blocked, and a restrictive CSP; Markdown and HTML add content-specific escaping and sanitization.
 
-## The 13 tools
+## The 14 tools
 
 | Tool | Purpose |
 |---|---|
@@ -60,7 +60,7 @@ Node.js 20 or newer is primary; Bun 1.2 or newer is optional. npm and npx work w
 ## Project documentation
 
 - [Agent Guide](agents.md): selection, discovery, token efficiency, and examples
-- [Tool Reference](tools.md): exact schemas for all 13 tools
+- [Tool Reference](tools.md): exact schemas for all 14 tools
 - [Configuration](configuration.md): environment variables and browser behavior
 - [CLI Reference](cli.md): setup, diagnostics, discovery, and verification
 - [Security Policy](../SECURITY.md): enforced controls and known limits

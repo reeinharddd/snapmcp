@@ -197,13 +197,13 @@ describe("MCP server protocol", () => {
   // ─── Tool listing ──────────────────────────────────────────
 
   describe("tools/list", () => {
-    it("returns exactly 13 tools", async () => {
+    it("returns exactly 14 tools", async () => {
       const response = await server.sendRequest("tools/list");
       assert.equal(response.jsonrpc, "2.0");
       assert.ok(response.result, "Response should have a result");
       const result = response.result as { tools: Array<{ name: string }> };
       assert.ok(Array.isArray(result.tools));
-      assert.equal(result.tools.length, 13);
+      assert.equal(result.tools.length, 14);
     });
 
     it("includes expected tool names", async () => {
@@ -215,6 +215,7 @@ describe("MCP server protocol", () => {
         "capture_batch",
         "capture_browser",
         "capture_code",
+        "capture_diagram",
         "capture_diff",
         "capture_file",
         "capture_gif",
@@ -286,7 +287,7 @@ describe("MCP server protocol", () => {
         toolCount?: number;
         discovery?: { searchTool?: string; resource?: string };
       };
-      assert.equal(manifest.toolCount, 13);
+      assert.equal(manifest.toolCount, 14);
       assert.equal(manifest.discovery?.searchTool, "snapmcp-hint");
       assert.equal(manifest.discovery?.resource, "snapmcp://capabilities");
     });

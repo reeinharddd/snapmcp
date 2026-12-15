@@ -14,7 +14,7 @@ Browser automation and visual documentation are different jobs. Use a browser MC
 
 ### Post 3
 
-snapmcp has exactly 13 tools: terminal, code, browser, file, Markdown, HTML, diff, PDF, batch, sequence, GIF, document, and hint. No redundant capture feature.
+snapmcp has exactly 14 tools: terminal, code, browser, file, Markdown, HTML, diff, PDF, batch, sequence, GIF, document, and hint. No redundant capture feature.
 
 ### Post 4
 
@@ -47,7 +47,7 @@ Coding agents are good at describing changes, but READMEs, tutorials, PR descrip
 
 I built snapmcp as a focused visual documentation MCP server:
 
-- exactly 13 tools for terminal output, code, browser pages, Markdown, HTML, diffs, PDFs, GIFs, ordered sequences, and captioned documents in Markdown, HTML, PDF, PowerPoint, or Word;
+- exactly 14 tools for terminal output, code, browser pages, Markdown, HTML, diffs, PDFs, GIFs, ordered sequences, and captioned documents in Markdown, HTML, PDF, PowerPoint, or Word;
 - Shiki highlighting for 300+ bundled languages and 27 themes;
 - inclusive code and file line ranges;
 - saved-path results instead of image bytes, plus a structured payload with the path, format, and size;

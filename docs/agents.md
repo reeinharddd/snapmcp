@@ -1,6 +1,6 @@
 # Agent and Code-Mode Guide
 
-snapmcp is for agents that need to produce visual documentation artifacts. It has exactly 13 MCP tools. The 12 capture/document tools return saved file paths instead of image bytes; `snapmcp-hint` returns text guidance. Inputs are bounded and security boundaries are explicit.
+snapmcp is for agents that need to produce visual documentation artifacts. It has exactly 14 MCP tools. The 13 capture/document tools return saved file paths instead of image bytes; `snapmcp-hint` returns text guidance. Inputs are bounded and security boundaries are explicit.
 
 ## Select the narrowest tool
 
@@ -9,13 +9,13 @@ snapmcp is for agents that need to produce visual documentation artifacts. It ha
 | CLI or terminal output | `capture_terminal` | Use `$ ` for user prompts and `# ` for root prompts |
 | Source already in context | `capture_code` | Shiki supports 300+ bundled languages and 27 themes |
 | File on disk | `capture_file` | Requires `SNAPMCP_ALLOWED_PATHS`; supports an inclusive line range |
-| Website or web app | `capture_browser` | HTTP(S) only; full-page or viewport |
+| Website or web app | `capture_browser` | HTTP(S) only; full-page, viewport, selector, or clip; optional `waitFor` |
 | Markdown | `capture_markdown` | Raw HTML is escaped |
 | HTML/CSS | `capture_html` | Active and external content is sanitized or blocked |
 | Unified diff | `capture_diff` | Additions and deletions are highlighted |
 | URL as PDF | `capture_pdf` | Chromium prints the complete document |
 | Several independent images | `capture_batch` | Maximum 10 items |
-| Ordered tutorial or workflow | `capture_sequence` | Individual step images plus an optional GIF |
+| Ordered tutorial or workflow | `capture_sequence` | Individual step images plus an optional GIF or MP4 (ffmpeg) |
 | Explicit animation | `capture_gif` | 2 to 60 PNG frames |
 | Captioned report or guide | `capture_document` | Maximum 30 captures; Markdown, HTML, or PDF |
 | Unsure which tool to use | `snapmcp-hint` | Send a natural-language `query` |
@@ -54,6 +54,8 @@ snapmcp search "animated before and after" --json
 - Prefer one focused capture tool for one artifact.
 - Use `capture_batch` for independent images instead of unrelated parallel calls.
 - Use `capture_sequence` when order matters; it saves individual images rather than making a side-by-side composite.
+- Results are path-only by default (token saving). Pass `returnImage: true` on a single capture only when you must inspect it visually; see [Token Efficiency](./token-efficiency.md).
+- Prefer the MCP prompts `document_changes`, `visual_qa`, and `tutorial_steps` to encode repeatable workflows.
 - Use `capture_gif` only when animation is the requested deliverable.
 - Use `capture_document` only when the final artifact must contain captioned captures.
 - Use `snapmcp-hint` before loading the complete tools reference.

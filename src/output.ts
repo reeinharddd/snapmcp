@@ -4,7 +4,7 @@ import { randomBytes } from "node:crypto";
 import { resolveSafePath, safeFileStem, SecurityError } from "./security.js";
 
 /** Extensions accepted by image-producing tools. */
-export const IMAGE_OUTPUT_EXTENSIONS = [".png", ".jpg", ".jpeg"] as const;
+export const IMAGE_OUTPUT_EXTENSIONS = [".png", ".jpg", ".jpeg", ".webp"] as const;
 
 /**
  * Resolve and create an output directory that is confined to `baseDir`.

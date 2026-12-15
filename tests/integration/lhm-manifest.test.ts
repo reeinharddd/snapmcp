@@ -24,6 +24,7 @@ const EXPECTED_IDENTIFIER = "reeinharddd-snapmcp";
 const EXPECTED_TOOL_NAMES = [
   "capture_batch",
   "capture_browser",
+  "capture_diagram",
   "capture_code",
   "capture_diff",
   "capture_document",
@@ -191,7 +192,7 @@ describe("LobeHub marketplace manifest", () => {
   it("matches the tools the server actually serves", async () => {
     const listed = await server.send("tools/list");
     const live = listed.result?.tools ?? [];
-    assert.equal(live.length, 13, "The server must expose exactly 13 tools");
+    assert.equal(live.length, 14, "The server must expose exactly 14 tools");
 
     const declaredNames = manifest.tools.map((tool) => tool.name).sort();
     assert.deepEqual(declaredNames, EXPECTED_TOOL_NAMES);

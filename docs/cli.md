@@ -6,7 +6,7 @@ The `snapmcp` command starts the MCP server and provides setup, diagnostics, ver
 
 ### `snapmcp`
 
-Starts the MCP server on stdio. The server exposes exactly 13 tools and registers the `snapmcp://capabilities` resource.
+Starts the MCP server on stdio. The server exposes exactly 14 tools and registers the `snapmcp://capabilities` resource.
 
 ```bash
 snapmcp
@@ -71,7 +71,7 @@ Use this after installation to confirm that Chromium and the output directory wo
 
 ### `snapmcp capabilities`
 
-Prints the 13-tool capability catalog.
+Prints the 14-tool capability catalog.
 
 ```bash
 snapmcp capabilities

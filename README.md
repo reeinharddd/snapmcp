@@ -20,7 +20,7 @@
 
 ---
 
-**snapmcp 2.3.11** turns agent-provided content into visual documentation artifacts: syntax-highlighted code, terminal sessions, browser pages, diffs, PDFs, GIFs, and captioned documents. It exposes exactly 13 MCP tools. The 12 capture/document tools return saved file paths rather than image bytes, while `snapmcp-hint` returns text guidance, keeping agent context small. Every tool also returns a structured payload with the saved path, format, and size.
+**snapmcp 2.3.11** turns agent-provided content into visual documentation artifacts: syntax-highlighted code, terminal sessions, browser pages, diffs, PDFs, GIFs, and captioned documents. It exposes exactly 14 MCP tools. The 13 capture/document tools return saved file paths rather than image bytes (per-call `returnImage: true` opts a single capture into an inline image for visual QA), while `snapmcp-hint` returns text guidance, keeping agent context small. Every tool also returns a structured payload with the saved path, format, and size.
 
 ## Quick start
 
@@ -94,6 +94,28 @@ Ask the agent in natural language:
 
 The agent selects `capture_terminal` and `capture_file`. The `capture_file` call succeeds only when `src/index.ts` is covered by `SNAPMCP_ALLOWED_PATHS`; otherwise the agent can use `capture_code` with source text already in context. Generated files are saved under `SNAPMCP_DIR`, and the tool response contains their paths.
 
+## Prompts, skill, and remote clients
+
+MCP clients that surface prompts get three ready-made workflows:
+`document_changes` (diff + terminal evidence + captioned document),
+`visual_qa` (full-page and element captures of a page), and
+`tutorial_steps` (ordered terminal/code sequence compiled into a guide).
+Agents in skill-based harnesses (Claude Code, OpenCode, Cursor) can install
+[`skills/snapmcp/SKILL.md`](./skills/snapmcp/SKILL.md) instead.
+
+stdio is the default transport. For remote or cloud agents, the same
+tools, prompts, and capability resource are served over Streamable HTTP
+(stateless, optional bearer token):
+
+```bash
+SNAPMCP_HTTP_TOKEN=<secret> snapmcp --http --port 3000   # POST /mcp, GET /healthz
+```
+
+Bind beyond localhost only with `SNAPMCP_HTTP_TOKEN` set. Token economics
+and competitor positioning are documented in
+[`docs/token-efficiency.md`](./docs/token-efficiency.md) and
+[`docs/competitive-positioning.md`](./docs/competitive-positioning.md).
+
 ## Why snapmcp versus Playwright MCP
 
 Use Playwright MCP for browser interaction: clicking, filling forms, navigating, and reading accessibility trees. Use snapmcp when the deliverable is a visual artifact for a person to read.
@@ -108,25 +130,26 @@ Use Playwright MCP for browser interaction: clicking, filling forms, navigating,
 | Browser page screenshot | Yes | Yes |
 | Browser interaction and automation | No | Yes |
 
-## The 13 tools
+## The 14 tools
 
 | Tool | Use it for | Result |
 |---|---|---|
 | `capture_terminal` | Terminal or CLI output, including `$` and root `#` prompts | PNG/JPEG path |
 | `capture_code` | Source code with Shiki highlighting for 300+ bundled languages, 27 themes, and an optional inclusive line range | PNG/JPEG path |
-| `capture_browser` | Full-page or viewport screenshot of an HTTP(S) page | PNG/JPEG path |
+| `capture_browser` | Full-page, viewport, CSS-selector, or clipped screenshot of an HTTP(S) page, with optional wait-for-selector | PNG/JPEG path |
 | `capture_file` | An allowlisted file, with extension-based language mapping and optional inclusive line range | PNG/JPEG path |
 | `capture_markdown` | GitHub-flavored Markdown rendered as a document | PNG/JPEG path |
 | `capture_html` | Sanitized HTML/CSS rendered as a document | PNG/JPEG path |
 | `capture_diff` | Unified diff with additions and deletions highlighted | PNG/JPEG path |
+| `capture_diagram` | Mermaid diagram code rendered offline (vendored Mermaid) | PNG/JPEG path |
 | `capture_pdf` | The complete HTTP(S) URL document printed with Chromium | PDF path |
 | `capture_batch` | Up to 10 independent captures in one call | Image paths |
-| `capture_sequence` | Up to 60 ordered step images, with an optional GIF | Image paths and optional GIF path |
+| `capture_sequence` | Up to 60 ordered step images, with an optional GIF or MP4 (ffmpeg) | Image paths and optional GIF/MP4 path |
 | `capture_gif` | An animation built from 2 to 60 captures | GIF path |
 | `capture_document` | Up to 30 captioned captures embedded in a document | Markdown/HTML/PDF/PPTX/DOCX path |
 | `snapmcp-hint` | Tool discovery, setup, security, and token guidance | Text |
 
-There is no additional capture tool. `capture_batch`, `capture_sequence`, `capture_gif`, and `capture_document` compose the same seven capture types: terminal, code, file, browser, Markdown, HTML, and diff.
+`capture_batch`, `capture_sequence`, `capture_gif`, and `capture_document` compose the same seven capture types: terminal, code, file, browser, Markdown, HTML, and diff. `capture_diagram` is standalone (its render enables JavaScript in an isolated page) and is not part of the composites.
 
 ## Discovery for agents
 
@@ -138,6 +161,8 @@ Agents do not need to load the full documentation before choosing a tool:
 - `snapmcp capabilities --json` prints the same compact manifest for shell and code-mode workflows.
 - `snapmcp search "<intent>" --json` returns ranked matches for an intent.
 - [`llms.txt`](./llms.txt) and the server instructions provide concise selection guidance.
+- MCP prompts (`document_changes`, `visual_qa`, `tutorial_steps`) encode complete workflows for clients that surface prompts.
+- [`skills/snapmcp/SKILL.md`](./skills/snapmcp/SKILL.md) is the concise agent skill; [`docs/token-efficiency.md`](./docs/token-efficiency.md) quantifies the path-only default versus inline images.
 
 See the [agent guide](./docs/agents.md) for selection rules, token-efficient behavior, and OpenCode/code-mode examples.
 
@@ -219,8 +244,11 @@ The mounted output directory must be writable by the container's non-root user.
 | Page | Contents |
 |---|---|
 | [Getting Started](docs/getting-started.md) | Installation, initialization, and client setup |
-| [Tools Reference](docs/tools.md) | All 13 tools and the flat discriminated-union schemas |
+| [Tools Reference](docs/tools.md) | All 14 tools and the flat discriminated-union schemas |
 | [Agent Guide](docs/agents.md) | Tool selection, discovery, token policy, and safety limits |
+| [Token Efficiency](docs/token-efficiency.md) | Path-only results vs inline images, and how to keep agent context small |
+| [Competitive Positioning](docs/competitive-positioning.md) | How snapmcp relates to Playwright MCP, hosted screenshot MCPs, and freeze/Carbon |
+| [Open Source](docs/open-source.md) | How to contribute here, and how snapmcp contributes back upstream |
 | [Configuration](docs/configuration.md) | Environment variables, browser behavior, and theme notes |
 | [CLI Reference](docs/cli.md) | Setup, diagnostics, discovery, and verification commands |
 | [Guides](docs/guides/index.md) | Terminal, browser, GIF, and workflow examples |
@@ -238,7 +266,7 @@ bun run build
 bun test
 ```
 
-Node.js 20 or newer is the primary runtime. Bun is optional for package installation and local development.
+Node.js 20 or newer is the primary runtime. Bun is optional for package installation and local development. After changing any tool name, description, or schema, run `npm run build && npm run generate:lhm-manifest` to refresh the LobeHub manifest (`lhm.plugin.json`); CI fails when it drifts from the shipped server.
 
 ## License
 

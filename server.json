@@ -14,7 +14,7 @@
           },
           {
             "name": "capture_browser",
-            "description": "Capture a full-page or viewport screenshot of an HTTP(S) URL with default-on SSRF protection."
+            "description": "Take a screenshot of an HTTP(S) URL using headless Chromium. Uses Playwright's bundled Chromium by default; set SNAPMCP_CHROME_EXECUTABLE or the experimental SNAPMCP_CHROME_PROFILE to opt into a system Chrome or persistent profile. Explicit profile mode can send profile cookies and session state to the target site. SSRF protection is enabled by default and blocks private/local targets. Supports full-page, viewport, CSS-selector, and clipped captures, plus waiting for a selector after load (SPAs)."
           },
           {
             "name": "capture_file",
@@ -53,6 +53,11 @@
             "description": "Embed up to 30 captioned captures in a Markdown, self-contained HTML, print-quality PDF, editable PowerPoint, or editable Word document."
           },
           {
+            "name": "capture_diagram",
+            "title": "Capture a Mermaid diagram",
+            "description": "Render Mermaid diagram code (flowchart, sequenceDiagram, stateDiagram, erDiagram, gantt, and other layouts) as a PNG/JPEG image using the vendored Mermaid 11.12.2 runtime. Rendering runs offline in an isolated page with the network blocked and Mermaid securityLevel strict; only this capture enables JavaScript. Standalone tool: diagrams are not part of capture_batch/capture_sequence/capture_document composites."
+          },
+          {
             "name": "snapmcp-hint",
             "description": "Find the right tool by natural-language intent or return concise setup, security, and token guidance."
           }
@@ -62,7 +67,7 @@
   },
   "name": "io.github.reeinharddd/snapmcp",
   "title": "snapmcp",
-  "description": "Visual documentation: terminal, code, browser, Markdown, HTML, diffs, PDF, GIF, and Office files.",
+  "description": "Visual documentation: terminal, code, browser, Markdown, HTML, diffs, diagrams, PDF, GIF, and Office files.",
   "repository": {
     "url": "https://github.com/reeinharddd/snapmcp",
     "source": "github"
@@ -95,7 +100,7 @@
         },
         {
           "name": "SNAPMCP_FORMAT",
-          "description": "Output image format: png or jpeg",
+          "description": "Output image format: png, jpeg, or webp",
           "isRequired": false,
           "default": "png",
           "format": "string",
@@ -152,6 +157,29 @@
           "isRequired": false,
           "format": "string",
           "isSecret": false
+        },
+        {
+          "description": "Also return captures as inline image content blocks (vision-token cost; default false)",
+          "format": "string",
+          "default": "false",
+          "name": "SNAPMCP_RETURN_IMAGES"
+        },
+        {
+          "description": "Bearer token required by the --http transport when set (treat as a secret)",
+          "format": "string",
+          "name": "SNAPMCP_HTTP_TOKEN"
+        },
+        {
+          "description": "Port for the --http transport (default 3000)",
+          "format": "string",
+          "default": "3000",
+          "name": "SNAPMCP_HTTP_PORT"
+        },
+        {
+          "description": "Bind host for the --http transport (default 127.0.0.1)",
+          "format": "string",
+          "default": "127.0.0.1",
+          "name": "SNAPMCP_HTTP_HOST"
         }
       ]
     }

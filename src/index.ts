@@ -2,7 +2,7 @@
 /**
  * snapmcp v2 — All-in-one MCP server for visual captures.
  *
- * Tools (13 total):
+ * Tools (14 total):
  *  capture_terminal      → synthetic terminal output           → PNG/JPEG
  *  capture_code          → syntax-highlighted code              → PNG/JPEG
  *  capture_browser       → URL screenshot                       → PNG/JPEG
@@ -15,6 +15,7 @@
  *  capture_sequence      → step-by-step sequence + GIF          → PNG/GIF
  *  capture_gif           → animated GIF from captures           → GIF
  *  capture_document      → document with embedded captures      → MD/HTML/PDF/PPTX/DOCX
+ *  capture_diagram       → Mermaid diagram code (vendored)      → PNG/JPEG
  *  snapmcp-hint          → capability search and agent guidance → text
  *
  * CLI commands:
@@ -89,6 +90,9 @@ import { registerSequenceTool } from "./tools/sequence.js";
 import { registerGifTool } from "./tools/gif.js";
 import { registerDocumentTool } from "./tools/document.js";
 import { registerHintTool } from "./tools/hint.js";
+import { registerDiagramTool } from "./tools/diagram.js";
+import { registerPrompts } from "./prompts.js";
+import { parseHttpOptions, startHttpServer } from "./http.js";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const VERSION = JSON.parse(
@@ -105,6 +109,7 @@ function showHelp(): void {
 
   USAGE
     snapmcp                    Start MCP server (stdio)
+    snapmcp --http             Start MCP server (Streamable HTTP, remote clients)
     snapmcp --help             Show this help
     snapmcp --version          Show version
     snapmcp --setup            Install Chromium + create output dir
@@ -116,7 +121,7 @@ function showHelp(): void {
     snapmcp capabilities --json Machine-readable catalog for agents/code mode
     snapmcp search "<intent>"   Find tools by natural-language intent
 
-  TOOLS (13)
+  TOOLS (14)
     capture_terminal     Synthetic terminal output (27 themes)
     capture_code         Syntax-highlighted code (300+ bundled languages)
     capture_browser      URL screenshots (full page or viewport)
@@ -129,6 +134,7 @@ function showHelp(): void {
     capture_sequence     Step-by-step sequence + optional GIF
     capture_gif           Animated GIF from ${TOOL_LIMITS.gif.minFrames}-${TOOL_LIMITS.gif.maxFrames} captures
     capture_document      Document (MD/HTML/PDF/PPTX/DOCX) with embedded captures
+    capture_diagram      Mermaid diagram code (vendored, offline)
     snapmcp-hint          Capability search and concise agent guidance
 
   CLI
@@ -148,6 +154,10 @@ function showHelp(): void {
     SNAPMCP_BADGE            true/false — snapmcp footer badge
     SNAPMCP_SECURITY_CHECKS  true/false — path traversal, size limits, etc.
     SNAPMCP_SSRF_PROTECTION  true/false — block private/local URL targets
+    SNAPMCP_RETURN_IMAGES    true/false — also return image content blocks (vision tokens)
+    SNAPMCP_HTTP_PORT        Port for --http (default 3000)
+    SNAPMCP_HTTP_HOST        Bind host for --http (default 127.0.0.1)
+    SNAPMCP_HTTP_TOKEN       Bearer token required by --http when set
     SNAPMCP_ALLOWED_PATHS    Comma/semicolon-separated file-read allowlist
 
   EXAMPLES
@@ -217,17 +227,23 @@ const chromeDetected = detectChrome();
 logChromeStatus(chromeDetected);
 
 // ─── Server setup ─────────────────────────────────────────
-const server = new McpServer(
-  {
-    name: "SnapMCP",
-    version: VERSION,
-    description:
-      "Visual documentation MCP server for AI agents: terminal, code, browser, Markdown, HTML, diffs, PDF, GIF, and documents.",
-  },
-  {
-    instructions: SERVER_INSTRUCTIONS,
-  },
-);
+function createSnapServer(): McpServer {
+  const server = new McpServer(
+    {
+      name: "SnapMCP",
+      version: VERSION,
+      description:
+        "Visual documentation MCP server for AI agents: terminal, code, browser, Markdown, HTML, diffs, diagrams, PDF, GIF, and documents.",
+    },
+    {
+      instructions: SERVER_INSTRUCTIONS,
+    },
+  );
+  registerAllTools(server);
+  registerPrompts(server);
+  registerCapabilityResource(server, VERSION);
+  return server;
+}
 
 // ─── Helpers ────────────────────────────────────────────────
 const ext = () => formatExt(config.format);
@@ -240,7 +256,7 @@ function outPath(prefix: string, name?: string): string {
       !IMAGE_OUTPUT_EXTENSIONS.includes(requestedExtension as (typeof IMAGE_OUTPUT_EXTENSIONS)[number])
     ) {
       throw new SecurityError(
-        `Unsupported image output extension "${requestedExtension}" (expected .png, .jpg, or .jpeg)`,
+        `Unsupported image output extension "${requestedExtension}" (expected .png, .jpg, .jpeg, or .webp)`,
       );
     }
     const finalName = requestedExtension ? name : `${name}.${ext()}`;
@@ -249,9 +265,15 @@ function outPath(prefix: string, name?: string): string {
   return createOutputPath(OUTPUT_DIR, OUTPUT_DIR, prefix, ext());
 }
 
-function ok(filePath: string): ToolResult {
+function ok(filePath: string, opts?: { returnImage?: boolean }): ToolResult {
   runCleanup(config);
-  return artifactResult(filePath);
+  // Inline images only make sense for raster artifacts; guarding here keeps
+  // SNAPMCP_RETURN_IMAGES=true safe for non-image tools sharing this helper
+  // (for example capture_pdf) instead of failing their happy path.
+  const isRaster = /\.(png|jpe?g)$/i.test(filePath);
+  return artifactResult(filePath, {}, undefined, {
+    includeImage: isRaster && (opts?.returnImage ?? config.returnImages),
+  });
 }
 
 function fail(err: unknown): ToolResult {
@@ -266,20 +288,24 @@ const toolDeps = {
   config,
 };
 
-registerTerminalTool(server, toolDeps);
-registerCodeTool(server, toolDeps);
-registerBrowserTool(server, toolDeps);
-registerFileTool(server, toolDeps);
-registerMarkdownTool(server, toolDeps);
-registerHtmlTool(server, toolDeps);
-registerDiffTool(server, toolDeps);
-registerPdfTool(server, toolDeps);
-registerBatchTool(server, toolDeps);
-registerSequenceTool(server, toolDeps);
-registerGifTool(server, toolDeps);
-registerDocumentTool(server, toolDeps);
-registerHintTool(server);
-registerCapabilityResource(server, VERSION);
+function registerAllTools(server: McpServer): void {
+  registerTerminalTool(server, toolDeps);
+  registerCodeTool(server, toolDeps);
+  registerBrowserTool(server, toolDeps);
+  registerFileTool(server, toolDeps);
+  registerMarkdownTool(server, toolDeps);
+  registerHtmlTool(server, toolDeps);
+  registerDiffTool(server, toolDeps);
+  registerPdfTool(server, toolDeps);
+  registerBatchTool(server, toolDeps);
+  registerSequenceTool(server, toolDeps);
+  registerGifTool(server, toolDeps);
+  registerDocumentTool(server, toolDeps);
+  registerDiagramTool(server, toolDeps);
+  registerHintTool(server);
+}
+
+const server = createSnapServer();
 
 // ─── Startup ────────────────────────────────────────────────
 async function main() {
@@ -341,6 +367,19 @@ async function main() {
     logger.info("Syntax highlighter ready");
   } catch (err) {
     logger.warn("Failed to pre-warm syntax highlighter:", err);
+  }
+
+  if (args.includes("--http")) {
+    const httpOpts = parseHttpOptions(args);
+    console.error(ansiBold(banner()));
+    console.error(ansiPri(`  v${VERSION}`));
+    logger.info(`  Mode:     streamable-http on http://${httpOpts.host}:${httpOpts.port}/mcp`);
+    logger.info(`  Auth:     ${httpOpts.token ? "Bearer token required" : "none (bind a trusted interface or set SNAPMCP_HTTP_TOKEN)"}`);
+    logger.info(`  Output:   ${OUTPUT_DIR}`);
+    await startHttpServer(createSnapServer, httpOpts);
+    await closeBrowser();
+    closeAuditLog();
+    return;
   }
 
   const transport = new StdioServerTransport();
