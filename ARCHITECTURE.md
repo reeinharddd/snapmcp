@@ -9,7 +9,7 @@
 
 snapmcp is a visual documentation MCP server. It turns terminal text, source code, allowed files, HTTP(S) pages, Markdown, HTML, and diffs into PNG/JPEG, PDF, GIF, Markdown, or HTML artifacts. It also provides ordered-step and document workflows without adding separate capture tools.
 
-The public surface contains exactly 13 tools:
+The public surface contains exactly 14 tools:
 
 1. `capture_terminal`
 2. `capture_code`
@@ -41,7 +41,7 @@ src/
 ├── index.ts          # Server bootstrap, 13 tool registrations, resource, lifecycle
 ├── capabilities.ts   # Capability catalog, search ranking, manifest, server instructions
 ├── config.ts         # Environment configuration and theme selection
-├── renderer.ts       # Chromium rendering and primitive capture functions
+├── renderer.ts       # Public barrel; implementation in render/ (themes, templates, browser-session, captures)
 ├── security.ts       # URL, input, file-read, and output-path validation
 ├── terminal.ts       # Heuristic terminal-theme detection
 ├── browser.ts        # System-browser detection and profile discovery
@@ -59,7 +59,7 @@ src/
 
 ## Capability catalog and discovery
 
-`src/capabilities.ts` is the code-level catalog of the 13 tools. Each entry records a stable name, a short summary, a selection hint, output types, and limits.
+`src/capabilities.ts` is the code-level catalog of the 14 tools. Each entry records a stable name, a short summary, a selection hint, output types, and limits.
 
 The catalog is exposed through several views:
 

@@ -1,0 +1,18 @@
+name: Bug report
+description: Report a reproducible snapmcp problem
+labels: [bug]
+body:
+  - type: textarea
+    attributes:
+      label: What happened?
+      description: Expected vs actual behaviour, and the exact tool call if applicable.
+    validations: { required: true }
+  - type: textarea
+    attributes:
+      label: Diagnostics
+      description: Output of `snapmcp doctor --json` (redact absolute paths if needed).
+    validations: { required: true }
+  - type: input
+    attributes:
+      label: Client and versions
+      description: MCP client (e.g. Claude Code, OpenCode), snapmcp version, Node version, OS.

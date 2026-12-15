@@ -5,6 +5,7 @@ import {
   captureBrowser, captureMarkdown, captureHtml, captureDiff
 } from "../renderer.js";
 import { createGif, type GifFrame } from "../gif.js";
+import { createVideo } from "../video.js";
 import { runCleanup } from "../renderer.js";
 import { createOutputPath, resolveOutputDirectory } from "../output.js";
 import { TOOL_LIMITS } from "../capabilities.js";
@@ -82,12 +83,14 @@ export function registerSequenceTool(server: McpServer, { fail, config }: ToolDe
     "capture_sequence",
     {
       title: "Capture a process sequence",
-      description: `Capture ordered process steps as individual image files and optionally compile them into a GIF. Each step has typed capture parameters plus stepNumber and label. When GIF output is requested, frames are rendered as PNG. Maximum ${TOOL_LIMITS.sequence.maxSteps} steps.`,
+      description: `Capture ordered process steps as individual image files and optionally compile them into a GIF or an H.264 MP4 (requires ffmpeg on PATH; steps should share dimensions for video). Each step has typed capture parameters plus stepNumber and label. When GIF output is requested, frames are rendered as PNG. Maximum ${TOOL_LIMITS.sequence.maxSteps} steps.`,
       inputSchema: {
         steps: z.array(StepSchema).min(1).max(TOOL_LIMITS.sequence.maxSteps).describe("Array of steps to capture. Each step specifies its capture type, type-specific parameters, plus optional stepNumber and label."),
         compileGif: z.boolean().default(false).describe("Compile frames into an animated GIF (requires at least 2 steps)"),
         frameDelay: z.number().int().min(TOOL_LIMITS.gif.minFrameDelayMs).max(TOOL_LIMITS.gif.maxFrameDelayMs).default(800).describe(`Frame delay in milliseconds for GIF (${TOOL_LIMITS.gif.minFrameDelayMs}-${TOOL_LIMITS.gif.maxFrameDelayMs}). Default 800ms.`),
         loop: z.boolean().default(true).describe("Whether the GIF loops infinitely"),
+        compileVideo: z.boolean().default(false).describe("Compile frames into an MP4 video (requires at least 2 steps and ffmpeg on PATH or SNAPMCP_FFMPEG)"),
+        videoFrameDelayMs: z.number().int().min(50).max(10_000).default(800).describe("How long each step stays on screen in the MP4, in milliseconds (50-10000). Default 800."),
         output: z.string().optional().describe("Output directory (default: SNAPMCP_DIR). Steps saved as individual files, GIF as sequence-<timestamp>.gif"),
       },
       outputSchema: sequenceOutputShape,
@@ -98,14 +101,17 @@ export function registerSequenceTool(server: McpServer, { fail, config }: ToolDe
         openWorldHint: true,
       },
     },
-    async ({ steps, compileGif, frameDelay, loop, output }) => {
+    async ({ steps, compileGif, frameDelay, loop, compileVideo, videoFrameDelayMs, output }) => {
       try {
         if (compileGif && steps.length < 2) {
           throw new Error("compileGif requires at least 2 steps");
         }
+        if (compileVideo && steps.length < 2) {
+          throw new Error("compileVideo requires at least 2 steps");
+        }
 
         const outputDir = resolveOutputDirectory(config.outputDir, output);
-        const renderConfig = compileGif ? { ...config, format: "png" as const } : config;
+        const renderConfig = compileGif || compileVideo ? { ...config, format: "png" as const } : config;
         const extension = renderConfig.format === "jpeg" ? "jpg" : "png";
         const results: { stepNumber?: number; label?: string; type: string; path: string }[] = [];
 
@@ -164,6 +170,19 @@ export function registerSequenceTool(server: McpServer, { fail, config }: ToolDe
           await createGif(frames, gifPath, { loop });
         }
 
+        // Optionally compile into MP4 video
+        let videoPath: string | undefined;
+        if (compileVideo && results.length >= 2) {
+          videoPath = createOutputPath(config.outputDir, outputDir, "sequence", "mp4");
+          createVideo(
+            results.map((result) => ({
+              filePath: result.path,
+              durationMs: videoFrameDelayMs,
+            })),
+            videoPath,
+          );
+        }
+
         runCleanup(config);
 
         const entries = results.map((result) => ({
@@ -179,6 +198,8 @@ export function registerSequenceTool(server: McpServer, { fail, config }: ToolDe
 
         const gifInfo = gifPath ? describeFile(gifPath) : undefined;
         const gifNote = gifInfo ? `\n  GIF compiled: ${gifInfo.path}` : "";
+        const videoInfo = videoPath ? describeFile(videoPath) : undefined;
+        const videoNote = videoInfo ? `\n  Video compiled: ${videoInfo.path}` : "";
 
         return structuredResult(
           {
@@ -186,8 +207,10 @@ export function registerSequenceTool(server: McpServer, { fail, config }: ToolDe
             steps: entries,
             gifPath: gifInfo?.path,
             gifBytes: gifInfo?.bytes,
+            videoPath: videoInfo?.path,
+            videoBytes: videoInfo?.bytes,
           },
-          `✅ Sequence complete (${entries.length} steps):\n${summary}${gifNote}`,
+          `✅ Sequence complete (${entries.length} steps):\n${summary}${gifNote}${videoNote}`,
         );
       } catch (e) {
         return fail(e);

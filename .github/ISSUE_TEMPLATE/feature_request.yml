@@ -1,0 +1,18 @@
+name: Feature request
+description: Describe the human-readable artifact you need, not just a tool name
+labels: [enhancement]
+body:
+  - type: textarea
+    attributes:
+      label: The artifact a reader needs
+      description: Who will read it, where it lands (PR, README, PDF...), and why existing tools cannot produce it.
+    validations: { required: true }
+  - type: textarea
+    attributes:
+      label: How would we verify it?
+      description: A concrete example input and the expected output file/format.
+    validations: { required: true }
+  - type: textarea
+    attributes:
+      label: Alternatives considered
+      description: Workarounds tried (freeze, Playwright MCP, hosted screenshot APIs...).

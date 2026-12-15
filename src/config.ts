@@ -6,7 +6,7 @@
 import { detectTerminalTheme, detectTerminalColors, TerminalColors, terminalColorsToThemeOverrides } from './terminal.js';
 import { SECURITY_DEFAULTS, TOOL_LIMITS } from './capabilities.js';
 
-export type OutputFormat = "png" | "jpeg";
+export type OutputFormat = "png" | "jpeg" | "webp";
 export type ShadowLevel = "none" | "soft" | "medium" | "strong";
 
 export interface SnapConfig {
@@ -49,6 +49,12 @@ export interface SnapConfig {
   borderRadius: number;
   /** Show subtle "snapmcp" badge in the footer */
   badge: boolean;
+  /**
+   * Also return the capture as an MCP image content block (default: false).
+   * Path-only results keep agent context small; opting in lets vision-capable
+   * clients QA the capture in the same turn at a real token cost.
+   */
+  returnImages: boolean;
   /* ── Browser options ── */
   /** Path to a custom Chrome/Chromium executable */
   chromeExecutable?: string;
@@ -92,6 +98,7 @@ const DEFAULTS: SnapConfig = {
   windowChrome: false,
   borderRadius: 0,
   badge: false,
+  returnImages: false,
 };
 
 function validateTheme(theme: string): string {
@@ -103,7 +110,7 @@ export function loadConfig(): SnapConfig {
   const allowedPathsRaw = env("ALLOWED_PATHS", "");
   const config: SnapConfig = {
     outputDir: env("DIR", DEFAULTS.outputDir),
-    format: env("FORMAT", DEFAULTS.format) === "jpeg" ? "jpeg" : "png",
+    format: parseOutputFormat(env("FORMAT", DEFAULTS.format)),
     quality: clamp(envInt("QUALITY", DEFAULTS.quality), 1, 100),
     theme: validateTheme(env("THEME", detectTerminalTheme().theme)),
     font: env("FONT", DEFAULTS.font),
@@ -123,6 +130,7 @@ export function loadConfig(): SnapConfig {
     windowChrome: envBool("WINDOW_CHROME", DEFAULTS.windowChrome),
     borderRadius: Math.max(0, Math.min(32, envInt("BORDER_RADIUS", DEFAULTS.borderRadius))),
     badge: envBool("BADGE", DEFAULTS.badge),
+    returnImages: envBool("RETURN_IMAGES", DEFAULTS.returnImages),
     chromeExecutable: env("CHROME_EXECUTABLE", "") || undefined,
     chromeChannel: normalizeChromeChannel(env("CHROME_CHANNEL", "")),
     chromeProfile: env("CHROME_PROFILE", "") || undefined,
@@ -198,6 +206,13 @@ function normalizeChromeChannel(value: string): string | undefined {
   return undefined;
 }
 
+function parseOutputFormat(v: string): OutputFormat {
+  const normalized = v.trim().toLowerCase();
+  if (normalized === "jpeg" || normalized === "jpg") return "jpeg";
+  if (normalized === "webp") return "webp";
+  return "png";
+}
+
 function parseShadow(v: string): ShadowLevel {
   const map: Record<string, ShadowLevel> = {
     none: "none", soft: "soft", sm: "soft",
@@ -213,7 +228,9 @@ function clamp(n: number, min: number, max: number): number {
 
 /** File extension for the configured output format */
 export function formatExt(format: OutputFormat): string {
-  return format === "jpeg" ? "jpg" : "png";
+  if (format === "jpeg") return "jpg";
+  if (format === "webp") return "webp";
+  return "png";
 }
 
 /**
@@ -225,6 +242,9 @@ export function configForOutputPath(config: SnapConfig, outputPath: string): Sna
   const extension = outputPath.slice(outputPath.lastIndexOf(".")).toLowerCase();
   if (extension === ".jpg" || extension === ".jpeg") {
     return { ...config, format: "jpeg" };
+  }
+  if (extension === ".webp") {
+    return { ...config, format: "webp" };
   }
   if (extension === ".png") {
     return { ...config, format: "png" };

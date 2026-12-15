@@ -1,6 +1,6 @@
 # snapmcp
 
-> Visual documentation MCP server for AI agents and developers. snapmcp renders terminal output, source code, HTTP(S) pages, Markdown, HTML, and diffs into PNG/JPEG, PDF, GIF, Markdown, HTML, PowerPoint, and Word artifacts. It exposes exactly 13 MCP tools. The 12 capture/document tools return saved file paths instead of image bytes; `snapmcp-hint` returns text guidance.
+> Visual documentation MCP server for AI agents and developers. snapmcp renders terminal output, source code, HTTP(S) pages, Markdown, HTML, and diffs into PNG/JPEG, PDF, GIF, Markdown, HTML, PowerPoint, and Word artifacts. It exposes exactly 14 MCP tools. The 13 capture/document tools return saved file paths instead of image bytes; `snapmcp-hint` returns text guidance.
 
 ## Use snapmcp when
 
@@ -20,19 +20,20 @@
 
 - `capture_terminal`: terminal or CLI output, with `$ ` user prompts and `# ` root prompts; PNG/JPEG.
 - `capture_code`: Shiki-highlighted source code for 300+ bundled languages and 27 themes, with optional inclusive `startLine` and `endLine`; PNG/JPEG.
-- `capture_browser`: full-page or viewport screenshot of an HTTP(S) URL; PNG/JPEG.
+- `capture_browser`: full-page, viewport, CSS-selector, or clipped screenshot of an HTTP(S) URL, with optional wait-for-selector; PNG/JPEG.
 - `capture_file`: syntax-highlighted image of an allowlisted file with optional line range; PNG/JPEG.
 - `capture_markdown`: GitHub-flavored Markdown rendered as a document; PNG/JPEG.
 - `capture_html`: sanitized HTML/CSS rendered as a document; PNG/JPEG.
 - `capture_diff`: unified diff with additions and deletions highlighted; PNG/JPEG.
+- `capture_diagram`: Mermaid diagram code rendered offline with the vendored runtime; PNG/JPEG.
 - `capture_pdf`: complete HTTP(S) URL document rendered with Chromium print/PDF output; PDF.
 - `capture_batch`: up to 10 independent captures; image paths.
-- `capture_sequence`: up to 60 ordered step images plus an optional GIF; image/GIF paths.
+- `capture_sequence`: up to 60 ordered step images plus an optional GIF or MP4 (ffmpeg); image/GIF/MP4 paths.
 - `capture_gif`: animation from 2 to 60 captures; GIF.
 - `capture_document`: up to 30 captioned captures embedded in Markdown, HTML, print-quality PDF, editable PowerPoint, or editable Word; document path.
 - `snapmcp-hint`: natural-language tool search and concise agent, setup, security, and token guidance; text.
 
-There is no fourteenth capture tool. Composite tools accept flat discriminated unions: each entry has `type` and the fields for that type at the same level.
+`capture_diagram` is standalone (not part of composites); it renders offline with vendored Mermaid in an isolated page. Composite tools accept flat discriminated unions: each entry has `type` and the fields for that type at the same level.
 
 ## Quick selection
 
@@ -56,6 +57,13 @@ There is no fourteenth capture tool. Composite tools accept flat discriminated u
 - CLI manifest: `snapmcp capabilities --json`.
 - CLI intent search: `snapmcp search "<intent>" --json`.
 - Static agent guidance: this file and the server instructions.
+
+## Prompts, skill, and transports
+
+- MCP prompts: `document_changes`, `visual_qa`, `tutorial_steps` (workflows, not tools; the catalog stays at 14 tools).
+- Agent skill: `skills/snapmcp/SKILL.md`.
+- Transports: stdio (default) and Streamable HTTP via `snapmcp --http` (stateless; optional `SNAPMCP_HTTP_TOKEN` bearer).
+- Result tokens: path-only by default; per-call `returnImage: true` or `SNAPMCP_RETURN_IMAGES=true` adds an inline image (vision-token cost, 8 MB cap).
 
 ## Safety and result limits
 

@@ -1,8 +1,8 @@
 # Tools Reference
 
-> snapmcp 2.3.11 exposes exactly 13 MCP tools: 12 capture/document tools and one discovery tool.
+> snapmcp 2.3.11 exposes exactly 14 MCP tools: 13 capture/document tools and one discovery tool.
 
-The 12 capture/document tools return saved file paths and short text summaries rather than image bytes. `snapmcp-hint` returns text guidance. Generated files are confined to `SNAPMCP_DIR`.
+The 13 capture/document tools return saved file paths and short text summaries rather than image bytes. `snapmcp-hint` returns text guidance. Generated files are confined to `SNAPMCP_DIR`.
 
 ## Common rules and limits
 
@@ -21,6 +21,8 @@ The 12 capture/document tools return saved file paths and short text summaries r
 | URLs | HTTP(S) only |
 | File reads | Denied unless `SNAPMCP_ALLOWED_PATHS` is configured |
 | Output | Confined to `SNAPMCP_DIR`, including composite outputs |
+| Inline images | Off by default; per-call `returnImage` or `SNAPMCP_RETURN_IMAGES=true` (PNG/JPEG, max 8 MB) |
+| Video | `capture_sequence compileVideo=true` compiles an MP4 when ffmpeg is available; otherwise it fails loudly |
 
 ## Structured results
 
@@ -28,10 +30,10 @@ Every tool advertises a JSON Schema `outputSchema` in `tools/list` and returns a
 
 | Tool | `structuredContent` fields |
 |---|---|
-| `capture_terminal`, `capture_code`, `capture_browser`, `capture_file`, `capture_markdown`, `capture_html`, `capture_diff` | `path`, `format`, `bytes`, `width?`, `height?` |
+| `capture_terminal`, `capture_code`, `capture_browser`, `capture_file`, `capture_markdown`, `capture_html`, `capture_diff`, `capture_diagram` | `path`, `format`, `bytes`, `width?`, `height?`, `imageReturned?` |
 | `capture_pdf` | `path`, `format`, `bytes` |
 | `capture_batch` | `count`, `captures[]` with `type`, `path`, `format`, `bytes`, `width?`, `height?` |
-| `capture_sequence` | `stepCount`, `steps[]` (capture fields plus `stepNumber?`, `label?`), `gifPath?`, `gifBytes?` |
+| `capture_sequence` | `stepCount`, `steps[]` (capture fields plus `stepNumber?`, `label?`), `gifPath?`, `gifBytes?`, `videoPath?`, `videoBytes?` |
 | `capture_gif` | `path`, `format`, `bytes`, `width?`, `height?`, `frames` |
 | `capture_document` | `path`, `format`, `bytes`, `captureCount?` |
 | `snapmcp-hint` | `kind` (`matches`, `topic` or `overview`), `query`, `answer`, `matches[]` with `name`, `title`, `summary`, `useWhen` |
@@ -144,6 +146,11 @@ Capture an HTTP(S) URL as a full-page or viewport PNG/JPEG. SSRF protection is d
 | `fullPage` | boolean | no | `false` | Capture the full scrollable page |
 | `width` | integer | no | `1280` | Viewport width, 320 to 3,840 pixels |
 | `height` | integer | no | `800` | Viewport height, 240 to 4,096 pixels |
+| `selector` | string | no | - | CSS selector captured as an element screenshot (precedence over `fullPage`/`clip`) |
+| `clip` | object | no | - | Clip rectangle `{x, y, width, height}` in CSS pixels; implies viewport capture |
+| `waitFor` | string | no | - | CSS selector to wait for (visible) after navigation, for SPAs |
+| `waitTimeoutMs` | integer | no | `SNAPMCP_TIMEOUT` | Timeout for `waitFor`, max 30,000 |
+| `returnImage` | boolean | no | `false` | Also return the capture as an inline image block (vision-token cost, 8 MB cap) |
 | `output` | string | no | auto | Output filename inside `SNAPMCP_DIR` |
 
 Example:
@@ -215,7 +222,17 @@ Render a unified diff as a PNG/JPEG, with additions highlighted in green and del
 | `diff` | string | yes | Unified diff content, up to 500 KB |
 | `output` | string | no | Output filename inside `SNAPMCP_DIR` |
 
-### 8. `capture_pdf`
+### 8. `capture_diagram`
+
+Render Mermaid diagram code (`flowchart`, `sequenceDiagram`, `stateDiagram`, `erDiagram`, `gantt`, ...) as a PNG/JPEG. The Mermaid 11.12.2 runtime is vendored (`assets/mermaid.min.js`, MIT) and runs offline in an isolated page: network requests are blocked, Mermaid uses `securityLevel: "strict"`, and this is the only capture that enables JavaScript. Standalone only; composites do not accept diagram steps.
+
+| Parameter | Type | Required | Description |
+|---|---|:---:|---|
+| `code` | string | yes | Mermaid source, max 100 KB |
+| `returnImage` | boolean | no | Also return an inline image block (vision-token cost, 8 MB cap) |
+| `output` | string | no | Output filename inside `SNAPMCP_DIR` |
+
+### 9. `capture_pdf`
 
 Print a complete HTTP(S) URL document to a PDF with Chromium. The PDF contains the complete paginated document; there is no `fullPage` versus print-mode switch. SSRF protection is default-on.
 
@@ -226,7 +243,7 @@ Print a complete HTTP(S) URL document to a PDF with Chromium. The PDF contains t
 | `height` | integer | no | `800` | Rendering viewport height, 240 to 4,096 pixels |
 | `output` | string | no | auto | `.pdf` filename inside `SNAPMCP_DIR` |
 
-### 9. `capture_batch`
+### 10. `capture_batch`
 
 Capture up to 10 independent items in one call. Every item uses one of the flat primitive variants. Items are processed sequentially and each result is saved as an individual image.
 
@@ -256,7 +273,7 @@ Example:
 }
 ```
 
-### 10. `capture_sequence`
+### 11. `capture_sequence`
 
 Capture up to 60 ordered process steps. Each step is saved as an individual image in order. With `compileGif: true`, the steps are also compiled into a GIF. This tool does not create a side-by-side composite.
 
@@ -268,7 +285,7 @@ Capture up to 60 ordered process steps. Each step is saved as an individual imag
 | `loop` | boolean | no | `true` | `true` repeats forever; `false` plays once |
 | `output` | string | no | auto | Output subdirectory confined to `SNAPMCP_DIR` |
 
-### 11. `capture_gif`
+### 12. `capture_gif`
 
 Render 2 to 60 captures as PNG frames and compile them into a GIF. Intermediate PNG frames are removed after encoding. `loop: true` repeats forever; `loop: false` plays once.
 
@@ -280,7 +297,7 @@ Render 2 to 60 captures as PNG frames and compile them into a GIF. Intermediate 
 | `loop` | boolean | no | `true` | `true` repeats forever; `false` plays once |
 | `output` | string | no | auto | `.gif` filename inside `SNAPMCP_DIR` |
 
-### 12. `capture_document`
+### 13. `capture_document`
 
 Generate up to 30 captioned captures and embed them in a document. Embedded images are limited to 25 MB each and 75 MB total; exceeding a limit fails the call instead of silently producing an incomplete document.
 
@@ -298,7 +315,7 @@ Generate up to 30 captioned captures and embed them in a document. Embedded imag
 | `includeTimestamps` | boolean | no | `false` | Include capture timestamps |
 | `output` | string | no | auto | Output filename; its extension must match the selected format |
 
-### 13. `snapmcp-hint`
+### 14. `snapmcp-hint`
 
 Find the right tool by natural-language intent, or request concise setup, security, browser, token, or agent guidance.
 

@@ -2,7 +2,7 @@
   "name": "snapmcp",
   "mcpName": "io.github.reeinharddd/snapmcp",
   "version": "2.3.11",
-  "description": "13-tool visual documentation MCP server for terminal, code, browser, file, Markdown, HTML, diff, PDF, batch, sequence, GIF, document, and capability workflows",
+  "description": "14-tool visual documentation MCP server for terminal, code, browser, file, Markdown, HTML, diff, PDF, batch, sequence, GIF, document, and capability workflows",
   "keywords": [
     "mcp",
     "model-context-protocol",
@@ -37,6 +37,8 @@
     "dist/",
     "scripts/",
     "brand/",
+    "assets/mermaid.min.js",
+    "assets/mermaid-LICENSE.txt",
     "llms.txt",
     "docs/",
     "README.md",
@@ -53,7 +55,8 @@
     "test": "bun test",
     "setup": "node scripts/setup.mjs",
     "prepublishOnly": "npm run build",
-    "postinstall": "node scripts/postinstall.mjs"
+    "postinstall": "node scripts/postinstall.mjs",
+    "generate:lhm-manifest": "node scripts/generate-lhm-manifest.mjs"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "1.32.2",

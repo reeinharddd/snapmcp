@@ -1,4 +1,5 @@
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
+import { PROMPT_NAMES } from "./prompts.js";
 
 /**
  * Canonical runtime limits for the public tools. Tool schemas, validators, and
@@ -17,6 +18,8 @@ export const TOOL_LIMITS = {
     maxWidth: 3_840,
     minHeight: 240,
     maxHeight: 4_096,
+    maxSelectorLength: 500,
+    maxWaitMs: 30_000,
   },
   batch: { maxCaptures: 10 },
   sequence: { maxSteps: 60 },
@@ -28,6 +31,7 @@ export const TOOL_LIMITS = {
     maxDimension: 8_192,
     maxPixels: 67_108_864,
   },
+  diagram: { maxBytes: 100_000 },
   document: {
     maxCaptures: 30,
     maxEmbeddedImageBytes: 25_000_000,
@@ -43,7 +47,7 @@ export const SECURITY_DEFAULTS = {
   fileAccess: "deny-all",
   fileAllowlistEnv: "SNAPMCP_ALLOWED_PATHS",
   outputRootEnv: "SNAPMCP_DIR",
-  syntheticJavaScript: "disabled",
+  syntheticJavaScript: "disabled except capture_diagram (vendored Mermaid, isolated page, network blocked, strict level)",
   syntheticNetwork: "blocked",
   dnsPinning: true,
   dnsPinningMechanism:
@@ -162,7 +166,7 @@ export const TOOL_CAPABILITIES: readonly ToolCapability[] = [
     summary: "Capture ordered steps and optionally compile them into an animated GIF.",
     useWhen: "The user needs a tutorial, workflow, deployment, or before/after sequence.",
     keywords: ["sequence", "steps", "workflow", "tutorial", "pipeline", "deployment", "animation"],
-    outputs: ["PNG", "JPEG", "GIF"],
+    outputs: ["PNG", "JPEG", "GIF", "MP4"],
     limits: `${TOOL_LIMITS.sequence.maxSteps} steps; GIF requires at least 2 steps`,
   },
   {
@@ -184,6 +188,15 @@ export const TOOL_CAPABILITIES: readonly ToolCapability[] = [
     limits: `${TOOL_LIMITS.document.maxCaptures} captures per document; ${TOOL_LIMITS.document.maxEmbeddedImageBytes / 1_000_000} MB per embedded image; ${TOOL_LIMITS.document.maxEmbeddedTotalBytes / 1_000_000} MB total embedded images`,
   },
   {
+    name: "capture_diagram",
+    title: "Capture a Mermaid diagram",
+    summary: "Render Mermaid code as a diagram image.",
+    useWhen: "The user needs a flowchart, sequence diagram, ER diagram, or architecture sketch for documentation.",
+    keywords: ["diagram", "mermaid", "flowchart", "sequence diagram", "chart", "architecture", "er"],
+    outputs: ["PNG", "JPEG"],
+    limits: `${TOOL_LIMITS.diagram.maxBytes / 1_000} KB input; vendored Mermaid 11.12.2, rendered offline`,
+  },
+  {
     name: "snapmcp-hint",
     title: "Find the right snapmcp tool",
     summary: "Search snapmcp capabilities by natural-language intent and return concise guidance.",
@@ -199,7 +212,7 @@ export const TOOL_CAPABILITIES: readonly ToolCapability[] = [
  * clients may surface only an excerpt to the model.
  */
 export const SERVER_INSTRUCTIONS =
-  "Use snapmcp to turn content into visual documentation artifacts (PNG/JPEG, PDF, GIF, Markdown/HTML/PPTX/DOCX). Select one focused tool per artifact; use capture_batch only for independent captures. Every tool returns a structured payload with the saved path, format and size. Use snapmcp-hint with a natural-language query or read snapmcp://capabilities when the correct tool is unclear. URL captures are SSRF-protected; file reads require an explicit allowlist.";
+  "Use snapmcp to turn content into visual documentation artifacts (PNG/JPEG, PDF, GIF, Markdown/HTML/PPTX/DOCX). Select one focused tool per artifact; use capture_batch only for independent captures. Every tool returns a structured payload with the saved path, format and size. Use snapmcp-hint with a natural-language query or read snapmcp://capabilities when the correct tool is unclear. URL captures are SSRF-protected; file reads require an explicit allowlist. Results are path-only by default; pass returnImage=true on a single capture when you need to see it (vision-token cost). MCP prompts document_changes, visual_qa, and tutorial_steps encode common workflows.";
 
 const STOP_WORDS = new Set([
   "a",
@@ -293,6 +306,8 @@ export function createCapabilityManifest(version: string) {
     version,
     purpose: "Visual documentation artifacts for AI agents and developers.",
     transport: "stdio",
+    transports: ["stdio (default)", "streamable-http (--http, stateless, optional Bearer token)"],
+    prompts: [...PROMPT_NAMES],
     runtime: {
       node: ">=20",
       bun: "optional",
@@ -312,7 +327,7 @@ export function createCapabilityManifest(version: string) {
       fileAccess: "deny-all until SNAPMCP_ALLOWED_PATHS is configured",
       outputConfinement: "SNAPMCP_DIR",
       htmlExternalResources: "blocked",
-      syntheticJavaScript: "disabled",
+      syntheticJavaScript: "disabled except capture_diagram (vendored Mermaid, isolated page, network blocked, strict level)",
       dnsPinning: SECURITY_DEFAULTS.dnsPinning,
       dnsPinningMechanism: SECURITY_DEFAULTS.dnsPinningMechanism,
       profileMode:
@@ -325,6 +340,8 @@ export function createCapabilityManifest(version: string) {
       boundedInputs: true,
       batchLimit: TOOL_LIMITS.batch.maxCaptures,
       discoveryHint: "Use snapmcp-hint or snapmcp://capabilities before loading full docs.",
+      inlineImages: "Off by default (path-only results). Per-call returnImage=true or SNAPMCP_RETURN_IMAGES=true adds an image content block (max 8MB) at vision-token cost.",
+      video: "capture_sequence compileVideo=true renders an MP4 when ffmpeg is available; otherwise it fails loudly.",
     },
     resultContract: {
       structuredContent: true,

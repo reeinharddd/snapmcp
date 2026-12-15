@@ -1,0 +1,57 @@
+name: snapmcp PR evidence
+description: Capture terminal output (and optionally the PR diff) as visual evidence artifacts with snapmcp, and upload them to the workflow run.
+author: reeinharddd
+inputs:
+  command:
+    description: Shell command whose stdout becomes the terminal capture (run in the consumer checkout).
+    required: false
+    default: "git log --oneline -5"
+  title:
+    description: Terminal window title for the capture.
+    required: false
+    default: "CI evidence"
+  capture-diff:
+    description: Also capture `git diff` as a diff image when it is non-empty.
+    required: false
+    default: "true"
+  snapmcp-version:
+    description: snapmcp version/range to install from npm.
+    required: false
+    default: "latest"
+  artifact-name:
+    description: Name of the uploaded evidence artifact.
+    required: false
+    default: "snapmcp-evidence"
+runs:
+  using: composite
+  steps:
+    - name: Install snapmcp and Chromium
+      shell: bash
+      run: |
+        npm install --global "snapmcp@${{ inputs.snapmcp-version }}"
+        snapmcp --setup
+    - name: Collect evidence input
+      shell: bash
+      env:
+        SNAPMCP_EVIDENCE_COMMAND: ${{ inputs.command }}
+        CAPTURE_DIFF: ${{ inputs.capture-diff }}
+      run: |
+        set +e
+        eval "$SNAPMCP_EVIDENCE_COMMAND" > "${RUNNER_TEMP}/snapmcp-lines.txt" 2>&1
+        echo "exit=$?" >> "${RUNNER_TEMP}/snapmcp-lines.txt"
+        if [ "$CAPTURE_DIFF" = "true" ]; then git diff > "${RUNNER_TEMP}/snapmcp-diff.txt" || true; fi
+    - name: Capture evidence with snapmcp
+      shell: bash
+      env:
+        SNAPMCP_EVIDENCE_TITLE: ${{ inputs.title }}
+      run: |
+        node "$GITHUB_ACTION_PATH/scripts/pr-evidence.mjs" \
+          --lines-file "${RUNNER_TEMP}/snapmcp-lines.txt" \
+          --diff-file "${RUNNER_TEMP}/snapmcp-diff.txt" \
+          --title "$SNAPMCP_EVIDENCE_TITLE"
+    - name: Upload evidence artifacts
+      uses: actions/upload-artifact@v4
+      with:
+        name: ${{ inputs.artifact-name }}
+        path: captures/
+        if-no-files-found: warn

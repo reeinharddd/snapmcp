@@ -18,7 +18,7 @@ This document describes the local discovery surfaces and metadata shape for snap
 
 ## Exact tool catalog
 
-The public catalog contains exactly 13 tools:
+The public catalog contains exactly 14 tools:
 
 1. `capture_terminal`
 2. `capture_code`
@@ -32,7 +32,8 @@ The public catalog contains exactly 13 tools:
 10. `capture_sequence`
 11. `capture_gif`
 12. `capture_document`
-13. `snapmcp-hint`
+13. `capture_diagram`
+14. `snapmcp-hint`
 
 Do not describe an additional capture tool. Composite workflows use `capture_batch`, `capture_sequence`, `capture_gif`, or `capture_document`.
 
@@ -73,7 +74,7 @@ tool-catalog change requires a new server version.
 
 Use this as the baseline description:
 
-> snapmcp is a visual documentation MCP server with exactly 13 tools for terminal output, Shiki-highlighted code, HTTP(S) screenshots and PDFs, Markdown, HTML, diffs, GIFs, ordered sequences, and captioned documents. Capture tools return saved file paths, and the hint tool returns text. Inputs are bounded, output is confined to `SNAPMCP_DIR`, file reads are denied by default, and SSRF checks are enabled by default.
+> snapmcp is a visual documentation MCP server with exactly 14 tools for terminal output, Shiki-highlighted code, HTTP(S) screenshots and PDFs, Markdown, HTML, diffs, GIFs, ordered sequences, and captioned documents. Capture tools return saved file paths, and the hint tool returns text. Inputs are bounded, output is confined to `SNAPMCP_DIR`, file reads are denied by default, and SSRF checks are enabled by default.
 
 Add the relevant details instead of repeating keywords:
 

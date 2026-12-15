@@ -20,7 +20,10 @@ import { z } from "zod";
  * shape, which carries an open index signature.
  */
 export type ToolResult = {
-  content: { type: "text"; text: string }[];
+  content: (
+    | { type: "text"; text: string }
+    | { type: "image"; data: string; mimeType: string }
+  )[];
   structuredContent?: Record<string, unknown>;
   isError?: boolean;
 };
@@ -35,6 +38,8 @@ export const ARTIFACT_FORMATS = [
   "html",
   "pptx",
   "docx",
+  "mp4",
+  "webp",
 ] as const;
 
 /** Format of a saved artifact. */
@@ -52,6 +57,7 @@ export const imageOutputShape = {
   bytes: z.number().int().nonnegative().describe("Size of the saved file in bytes"),
   width: z.number().int().positive().optional().describe("Image width in pixels"),
   height: z.number().int().positive().optional().describe("Image height in pixels"),
+  imageReturned: z.boolean().optional().describe("True when the result also carries the image as a content block (costs vision tokens; default false)"),
 };
 
 /** Shape returned by tools that save a single PDF. */
@@ -104,6 +110,8 @@ export const sequenceOutputShape = {
     .describe("One entry per captured step, in step order"),
   gifPath: z.string().optional().describe("Absolute path of the compiled GIF, when requested"),
   gifBytes: z.number().int().nonnegative().optional().describe("Size of the compiled GIF in bytes"),
+  videoPath: z.string().optional().describe("Absolute path of the compiled MP4, when requested"),
+  videoBytes: z.number().int().nonnegative().optional().describe("Size of the compiled MP4 in bytes"),
 };
 
 /** Shape returned by capture_gif. */
@@ -173,6 +181,10 @@ function formatFromExtension(filePath: string): ArtifactFormat {
       return "pptx";
     case ".docx":
       return "docx";
+    case ".mp4":
+      return "mp4";
+    case ".webp":
+      return "webp";
     default:
       return "png";
   }
@@ -286,7 +298,47 @@ function readJpegSize(filePath: string): { width: number; height: number } {
   }
 }
 
-// ─── Result builders ──────────────────────────────────────────
+// --- Inline image content (opt-in, token-expensive) ---
+
+/** Hard cap for inline image content blocks; larger captures stay path-only. */
+export const MAX_INLINE_IMAGE_BYTES = 8_000_000;
+
+const INLINE_MIME: Record<string, string> = {
+  ".png": "image/png",
+  ".jpg": "image/jpeg",
+  ".jpeg": "image/jpeg",
+  ".webp": "image/webp",
+};
+
+/**
+ * Read a saved raster artifact as an MCP image content block.
+ * Throws for unsupported formats or files above MAX_INLINE_IMAGE_BYTES so
+ * callers fail loudly instead of silently returning a path-only result the
+ * client believed included the image.
+ */
+export function imageContentForPath(
+  filePath: string,
+): { type: "image"; data: string; mimeType: string } {
+  const mimeType = INLINE_MIME[path.extname(filePath).toLowerCase()];
+  if (!mimeType) {
+    throw new Error(
+      "Inline image return only supports PNG/JPEG artifacts, got: " + filePath,
+    );
+  }
+  const bytes = fs.statSync(filePath).size;
+  if (bytes > MAX_INLINE_IMAGE_BYTES) {
+    throw new Error(
+      "Inline image return refused: " + filePath + " is " + bytes + " bytes (limit " + MAX_INLINE_IMAGE_BYTES + "). Re-capture with SNAPMCP_FORMAT=jpeg or a smaller viewport, or use the saved path.",
+    );
+  }
+  return {
+    type: "image",
+    data: fs.readFileSync(filePath).toString("base64"),
+    mimeType,
+  };
+}
+
+// --- Result builders ---
 
 /**
  * Build a successful result for a saved artifact.
@@ -299,11 +351,23 @@ export function artifactResult(
   filePath: string,
   extra: Record<string, unknown> = {},
   text?: string,
+  opts?: { includeImage?: boolean },
 ): ToolResult {
   const descriptor = describeFile(filePath);
+  const content: ToolResult["content"] = [
+    { type: "text", text: text ?? `✅ Saved: ${descriptor.path}` },
+  ];
+  const imageReturned = opts?.includeImage === true;
+  if (imageReturned) {
+    content.push(imageContentForPath(filePath));
+  }
   return {
-    content: [{ type: "text", text: text ?? `✅ Saved: ${descriptor.path}` }],
-    structuredContent: { ...descriptor, ...extra },
+    content,
+    structuredContent: {
+      ...descriptor,
+      ...extra,
+      ...(imageReturned ? { imageReturned: true } : {}),
+    },
   };
 }
 

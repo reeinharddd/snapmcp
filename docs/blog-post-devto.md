@@ -1,7 +1,7 @@
 ---
 title: "Why visual documentation needs a focused MCP server"
 published: false
-description: "snapmcp gives AI agents 13 tools for terminal screenshots, highlighted code, browser captures, PDFs, GIFs, ordered steps, and captioned visual documents, with saved-path results and explicit security boundaries."
+description: "snapmcp gives AI agents 14 tools for terminal screenshots, highlighted code, browser captures, PDFs, GIFs, ordered steps, and captioned visual documents, with saved-path results and explicit security boundaries."
 tags: [mcp, ai, agents, developer-tools, documentation]
 cover_image: https://raw.githubusercontent.com/reeinharddd/snapmcp/main/brand/logo/snapmcp-logo-horizontal.svg
 ---
@@ -14,7 +14,7 @@ A terminal screenshot with a familiar palette. A code snippet with syntax highli
 
 Browser automation servers solve a different problem. They navigate, click, fill forms, and return accessibility snapshots that are efficient for an agent to reason about. They are the right tool for interaction. They are not a focused visual-document production system.
 
-[snapmcp](https://github.com/reeinharddd/snapmcp) fills that gap with exactly 13 MCP tools.
+[snapmcp](https://github.com/reeinharddd/snapmcp) fills that gap with exactly 14 MCP tools.
 
 ## The tool surface
 

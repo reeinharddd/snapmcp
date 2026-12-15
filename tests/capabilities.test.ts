@@ -13,6 +13,7 @@ import { registerHintTool } from "../src/tools/hint.js";
 const EXPECTED_TOOL_NAMES = [
   "capture_batch",
   "capture_browser",
+  "capture_diagram",
   "capture_code",
   "capture_diff",
   "capture_document",
@@ -27,10 +28,10 @@ const EXPECTED_TOOL_NAMES = [
 ].sort();
 
 describe("capability catalog", () => {
-  it("contains exactly 13 unique MCP tools", () => {
+  it("contains exactly 14 unique MCP tools", () => {
     const names = TOOL_CAPABILITIES.map((capability) => capability.name);
-    assert.equal(names.length, 13);
-    assert.equal(new Set(names).size, 13);
+    assert.equal(names.length, 14);
+    assert.equal(new Set(names).size, 14);
     assert.deepEqual([...names].sort(), EXPECTED_TOOL_NAMES);
   });
 
@@ -49,8 +50,8 @@ describe("capability catalog", () => {
     const manifest = createCapabilityManifest("9.8.7");
     assert.equal(manifest.schemaVersion, "1.0");
     assert.equal(manifest.version, "9.8.7");
-    assert.equal(manifest.toolCount, 13);
-    assert.equal(manifest.capabilities.length, 13);
+    assert.equal(manifest.toolCount, 14);
+    assert.equal(manifest.capabilities.length, 14);
     assert.equal(manifest.discovery.searchTool, "snapmcp-hint");
     assert.equal(manifest.discovery.resource, "snapmcp://capabilities");
     assert.equal(manifest.discovery.canonical, "MCP tools/list");
@@ -145,7 +146,7 @@ describe("capability resource and hint tool", () => {
     const manifest = JSON.parse(content?.text ?? "{}") as ReturnType<
       typeof createCapabilityManifest
     >;
-    assert.equal(manifest.toolCount, 13);
+    assert.equal(manifest.toolCount, 14);
     assert.equal(manifest.discovery.resource, "snapmcp://capabilities");
   });
 

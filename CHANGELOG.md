@@ -5,6 +5,19 @@ All notable changes to snapmcp are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+- Added opt-in inline image returns: `returnImage: true` per primitive capture call (or `SNAPMCP_RETURN_IMAGES=true`) appends an MCP image content block next to the saved path, capped at 8 MB, so vision-capable clients can QA a capture in the same turn. Path-only results remain the default for token efficiency.
+- Added three MCP prompts (`document_changes`, `visual_qa`, `tutorial_steps`) encoding repeatable documentation, visual-QA, and tutorial workflows.
+- Added `selector`, `clip`, `waitFor`, and `waitTimeoutMs` to `capture_browser` for element screenshots, clipped regions, and SPA settling.
+- Added `compileVideo`/`videoFrameDelayMs` to `capture_sequence`: steps compile into an H.264 MP4 when ffmpeg is available on PATH or at `SNAPMCP_FFMPEG`, and fail loudly otherwise.
+- Added an optional Streamable HTTP transport (`snapmcp --http`, stateless, `GET /healthz`, optional `SNAPMCP_HTTP_TOKEN` bearer auth) serving the same tools, prompts, and resources for remote/cloud clients. stdio remains the default.
+- Added `scripts/generate-lhm-manifest.mjs` (`npm run generate:lhm-manifest`) to regenerate the LobeHub manifest from the live server, an installable agent skill (`skills/snapmcp/SKILL.md`), a reusable GitHub Action (`action.yml` + `scripts/pr-evidence.mjs`) for PR visual evidence, and docs for token efficiency, competitive positioning, and open-source contribution paths.
+
+### Changed
+- Extended the capability manifest, server instructions, `server.json`, and `glama.json` with the new prompts, transports, and environment variables; the public tool catalog stays at exactly 13 tools.
+
 ## [2.3.11] - 2026-11-12
 
 ### Added

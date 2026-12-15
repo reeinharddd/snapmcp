@@ -63,7 +63,7 @@ Filename traversal and symlink escapes are checked. Relative paths are resolved 
 
 Synthetic captures, including terminal, code, diff, Markdown, HTML, and generated document PDFs, render in an isolated browser context with:
 
-- JavaScript disabled;
+- JavaScript disabled (sole exception: `capture_diagram` enables JavaScript in its isolated page to run the vendored Mermaid bundle; the network guard still blocks every external request and Mermaid runs with `securityLevel: "strict"`);
 - external network resources blocked;
 - a restrictive Content Security Policy applied.
 
