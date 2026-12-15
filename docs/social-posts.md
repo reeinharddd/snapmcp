@@ -1,6 +1,6 @@
 # snapmcp Social Content Drafts
 
-These drafts describe snapmcp 2.4.0 accurately. They are drafts and have not been published.
+These drafts describe snapmcp 2.4.1 accurately. They are drafts and have not been published.
 
 ## X/Twitter thread
 

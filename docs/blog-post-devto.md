@@ -90,5 +90,5 @@ That distinction keeps both tools focused:
 
 - Repository: https://github.com/reeinharddd/snapmcp
 - npm package: `snapmcp`
-- Release: `2.4.0`
+- Release: `2.4.1`
 - License: MIT

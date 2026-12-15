@@ -5,6 +5,14 @@ All notable changes to snapmcp are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.4.1] - 2026-12-15
+
+### Fixed
+- MCP Registry publication of 2.4.0 failed after npm had already published: the `server.json` description exceeded the registry 100-character limit (422). Shortened to 85 characters and verified with `mcp-publisher validate` before this release.
+- Dependency audit gate: override `cross-spawn` to 7.1.2, clearing GHSA-ghv9-86vm-4v8m (critical) and GHSA-m6qr-m48x-3xhh / GHSA-w3gc-668g-rf8f (high) pulled in via playwright-core. Also bumps docx 9.16.2, marked 18.4.2, playwright 1.66.0, and @types/node 26.6.12 (supersedes dependabot PRs #73 and #74).
+- CI package/container/CLI smoke scripts hardcoded exactly 13 tools; updated to the 14-tool catalog.
+- `getBrowser()` now relaunches the cached Chromium when launch-relevant config (executable, channel, profile, SSRF proxy) changes instead of silently reusing the first launch; regression test added. This was the macOS CI failure in `cliTest`.
+
 ## [2.4.0] - 2026-12-15
 
 ### Added
