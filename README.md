@@ -20,6 +20,8 @@
 
 ---
 
+Also available on [npm](https://www.npmjs.com/package/snapmcp), the [official MCP Registry](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.reeinharddd%2Fsnapmcp), [LobeHub Marketplace](https://lobehub.com/mcp/reeinharddd-snapmcp), and [Glama](https://glama.ai/mcp/servers/reeinharddd/snapmcp); container image `ghcr.io/reeinharddd/snapmcp`.
+
 **snapmcp 2.4.1** turns agent-provided content into visual documentation artifacts: syntax-highlighted code, terminal sessions, browser pages, diffs, PDFs, GIFs, and captioned documents. It exposes exactly 14 MCP tools. The 13 capture/document tools return saved file paths rather than image bytes (per-call `returnImage: true` opts a single capture into an inline image for visual QA), while `snapmcp-hint` returns text guidance, keeping agent context small. Every tool also returns a structured payload with the saved path, format, and size.
 
 ## Quick start

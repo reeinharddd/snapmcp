@@ -13,7 +13,14 @@
     "shiki",
     "playwright",
     "capture",
-    "snapmcp"
+    "snapmcp",
+    "mermaid",
+    "diagram",
+    "pdf",
+    "gif",
+    "prompts",
+    "documentation",
+    "http"
   ],
   "homepage": "https://github.com/reeinharddd/snapmcp#readme",
   "bugs": {
