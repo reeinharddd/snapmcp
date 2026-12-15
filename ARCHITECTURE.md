@@ -1,6 +1,6 @@
 # snapmcp Architecture
 
-**Version**: 2.4.0
+**Version**: 2.4.1
 **Runtime**: Node.js 20 or newer (primary); Bun 1.2 or newer (optional)
 **Transport**: MCP over stdio
 **License**: MIT
