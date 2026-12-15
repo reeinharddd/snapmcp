@@ -29,6 +29,7 @@ export interface BrowserCaptureOptions {
 
 let _browser: playwright.Browser | null = null;
 let _browserPromise: Promise<playwright.Browser> | null = null;
+let _browserKey: string | undefined;
 let _persistentContext: playwright.BrowserContext | null = null;
 let _proxy: ValidatingProxy | null = null;
 
@@ -124,17 +125,36 @@ async function launchBrowser(config: SnapConfig): Promise<playwright.Browser> {
   return playwright.chromium.launch(opts);
 }
 
+/** Identity of every config field that changes how Chromium is launched. */
+function browserLaunchKey(config: SnapConfig): string {
+  return JSON.stringify({
+    executable: config.chromeExecutable ?? "",
+    channel: config.chromeChannel ?? "",
+    profile: config.chromeProfile ?? "",
+    ssrfProtection: config.ssrfProtection,
+  });
+}
+
 export async function getBrowser(config: SnapConfig): Promise<playwright.Browser> {
-  if (_browser) return _browser;
-  if (!_browserPromise) {
-    _browserPromise = launchBrowser(config).then((b) => {
-      _browser = b;
-      return b;
-    }).catch((err) => {
-      _browserPromise = null;
-      throw err;
-    });
+  const key = browserLaunchKey(config);
+  if (_browserPromise && _browserKey === key) return _browserPromise;
+  if (_browserPromise) {
+    // Launch-relevant config changed (executable, channel, profile, or the
+    // SSRF validating proxy): the cached browser was launched with the old
+    // options, so close it and relaunch instead of silently reusing the
+    // wrong executable. (Regression: cliTest on macOS reused a browser
+    // launched by an earlier test and never saw the bad executablePath.)
+    await closeBrowser();
   }
+  _browserKey = key;
+  _browserPromise = launchBrowser(config).then((b) => {
+    _browser = b;
+    return b;
+  }).catch((err) => {
+    _browserPromise = null;
+    _browserKey = undefined;
+    throw err;
+  });
   return _browserPromise;
 }
 
@@ -160,6 +180,7 @@ export async function getPersistentContext(
 export async function closeBrowser(): Promise<void> {
   const pending = _browserPromise;
   _browserPromise = null;
+  _browserKey = undefined;
   const target = pending
     ? await pending.catch(() => null)
     : _browser;
