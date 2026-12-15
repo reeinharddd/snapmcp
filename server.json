@@ -67,7 +67,7 @@
   },
   "name": "io.github.reeinharddd/snapmcp",
   "title": "snapmcp",
-  "description": "Visual documentation: terminal, code, browser, Markdown, HTML, diffs, diagrams, PDF, GIF, and Office files.",
+  "description": "Terminal, code, browser, Markdown, HTML, diffs, diagrams, PDF, GIF, and Office files.",
   "repository": {
     "url": "https://github.com/reeinharddd/snapmcp",
     "source": "github"
