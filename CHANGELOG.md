@@ -5,7 +5,7 @@ All notable changes to snapmcp are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [2.4.0] - 2026-12-15
 
 ### Added
 - Added opt-in inline image returns: `returnImage: true` per primitive capture call (or `SNAPMCP_RETURN_IMAGES=true`) appends an MCP image content block next to the saved path, capped at 8 MB, so vision-capable clients can QA a capture in the same turn. Path-only results remain the default for token efficiency.
@@ -15,8 +15,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Added an optional Streamable HTTP transport (`snapmcp --http`, stateless, `GET /healthz`, optional `SNAPMCP_HTTP_TOKEN` bearer auth) serving the same tools, prompts, and resources for remote/cloud clients. stdio remains the default.
 - Added `scripts/generate-lhm-manifest.mjs` (`npm run generate:lhm-manifest`) to regenerate the LobeHub manifest from the live server, an installable agent skill (`skills/snapmcp/SKILL.md`), a reusable GitHub Action (`action.yml` + `scripts/pr-evidence.mjs`) for PR visual evidence, and docs for token efficiency, competitive positioning, and open-source contribution paths.
 
+- Added `capture_diagram`: Mermaid diagrams rendered offline with the vendored Mermaid 11.12.2 runtime (MIT, `assets/mermaid.min.js`) in an isolated page with the network blocked and `securityLevel: "strict"`. The public catalog grows from 13 to 14 tools; marketplace and registry manifests were regenerated accordingly.
+- Added WebP output (`SNAPMCP_FORMAT=webp` or a `.webp` output name) re-encoded from PNG in an isolated Chromium page.
+- Added one-time MCP elicitation approval to `capture_file`: when the client supports elicitation, an unlisted file can be approved for exactly one read; declines, errors, and unsupported clients fail closed with the original deny-all error.
+- Split `src/renderer.ts` (now a re-export barrel) into `src/render/themes.ts`, `src/render/templates.ts`, `src/render/browser-session.ts`, and `src/render/captures.ts` with no behaviour change.
+
 ### Changed
-- Extended the capability manifest, server instructions, `server.json`, and `glama.json` with the new prompts, transports, and environment variables; the public tool catalog stays at exactly 13 tools.
+- Extended the capability manifest, server instructions, `server.json`, and `glama.json` with the new prompts, transports, and environment variables; the public tool catalog grows to exactly 14 tools with `capture_diagram`.
 
 ## [2.3.11] - 2026-11-12
 
