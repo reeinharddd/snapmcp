@@ -73,12 +73,12 @@
     "source": "github"
   },
   "websiteUrl": "https://github.com/reeinharddd/snapmcp",
-  "version": "2.3.11",
+  "version": "2.4.0",
   "packages": [
     {
       "registryType": "npm",
       "identifier": "snapmcp",
-      "version": "2.3.11",
+      "version": "2.4.0",
       "transport": {
         "type": "stdio"
       },
