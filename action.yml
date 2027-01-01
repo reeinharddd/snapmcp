@@ -50,7 +50,7 @@ runs:
           --diff-file "${RUNNER_TEMP}/snapmcp-diff.txt" \
           --title "$SNAPMCP_EVIDENCE_TITLE"
     - name: Upload evidence artifacts
-      uses: actions/upload-artifact@v4
+      uses: actions/upload-artifact@v7
       with:
         name: ${{ inputs.artifact-name }}
         path: captures/
